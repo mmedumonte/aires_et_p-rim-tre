@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Révision Aires et Périmètres</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f9ff;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card { 
+            background: white; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .btn-choice {
+            transition: all 0.2s;
+            border: 2px solid #e2e8f0;
+        }
+        .btn-choice:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .shape-preview {
+            background-color: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 150px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-blue-800 mb-2">GÉOMÉTRIE : AIRES ET PÉRIMÈTRES</h1>
+            <p class="text-gray-600 text-lg">Révision rapide en 5 minutes pour la classe</p>
+        </header>
+
+        <!-- Navigation -->
+        <div class="flex mb-6 bg-white rounded-xl shadow-sm p-1">
+            <button onclick="showTab('theory')" id="btn-theory" class="flex-1 py-3 px-4 rounded-lg font-bold transition-all bg-blue-600 text-white">
+                THÉORIE (RAPPELS)
+            </button>
+            <button onclick="showTab('quiz')" id="btn-quiz" class="flex-1 py-3 px-4 rounded-lg font-bold transition-all text-gray-600">
+                DÉFI QUIZ
+            </button>
+        </div>
+
+        <!-- Contenu Théorie -->
+        <div id="theory" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Les cartes de théorie seront générées ici -->
+            </div>
+        </div>
+
+        <!-- Contenu Quiz -->
+        <div id="quiz" class="tab-content bg-white p-6 rounded-2xl shadow-lg">
+            <div id="quiz-container">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-count" class="text-blue-600 font-bold">Question 1/8</span>
+                    <span id="score-display" class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-bold">Score : 0</span>
+                </div>
+                
+                <div id="quiz-content" class="text-center">
+                    <div id="shape-visual" class="mb-6 flex justify-center">
+                        <!-- SVG Dynamique ici -->
+                    </div>
+                    <h2 id="question-text" class="text-xl font-semibold mb-6 text-gray-800">Chargement...</h2>
+                    <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Boutons de réponse -->
+                    </div>
+                    <div id="feedback" class="hidden p-4 rounded-lg mb-4 font-medium"></div>
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden w-full py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition">
+                        QUESTION SUIVANTE
+                    </button>
+                </div>
+            </div>
+            
+            <div id="results-container" class="hidden text-center py-10">
+                <h2 class="text-3xl font-bold text-blue-800 mb-4">BRAVO !</h2>
+                <p class="text-xl mb-6">Tu as terminé la révision.</p>
+                <p id="final-score" class="text-4xl font-black text-green-600 mb-8"></p>
+                <button onclick="resetQuiz()" class="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold">RECOMMENCER</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const shapes = [
+            {
+                name: "Carré",
+                color: "#f87171",
+                theory: "Périmètre = 4 × c\nAire = c × c = c²",
+                svg: '<rect x="35" y="35" width="80" height="80" stroke="black" stroke-width="2" fill="#fee2e2" /><text x="75" y="130" text-anchor="middle">c</text><text x="25" y="75" text-anchor="middle">c</text>'
+            },
+            {
+                name: "Rectangle",
+                color: "#fb923c",
+                theory: "Périmètre = 2 × (L + l)\nAire = L × l",
+                svg: '<rect x="25" y="45" width="100" height="60" stroke="black" stroke-width="2" fill="#ffedd5" /><text x="75" y="125" text-anchor="middle">Longueur (L)</text><text x="10" y="80" text-anchor="middle" transform="rotate(-90 10,80)">largeur (l)</text>'
+            },
+            {
+                name: "Parallélogramme",
+                color: "#fbbf24",
+                theory: "Périmètre = 2 × (a + b)\nAire = b × h",
+                svg: '<path d="M40 100 L130 100 L110 40 L20 40 Z" stroke="black" stroke-width="2" fill="#fef3c7" /><line x1="110" y1="40" x2="110" y2="100" stroke="red" stroke-dasharray="4" /><text x="115" y="75" fill="red">h</text><text x="75" y="115" text-anchor="middle">base (b)</text>'
+            },
+            {
+                name: "Triangle quelconque",
+                color: "#4ade80",
+                theory: "Périmètre = c₁ + c₂ + c₃\nAire = (b × h) / 2",
+                svg: '<path d="M30 100 L120 100 L80 30 Z" stroke="black" stroke-width="2" fill="#dcfce7" /><line x1="80" y1="30" x2="80" y2="100" stroke="red" stroke-dasharray="4" /><text x="85" y="70" fill="red">h</text><text x="75" y="115" text-anchor="middle">base (b)</text>'
+            },
+            {
+                name: "Trapèze",
+                color: "#2dd4bf",
+                theory: "Périmètre = somme des côtés\nAire = ((B + b) × h) / 2",
+                svg: '<path d="M30 100 L130 100 L110 40 L50 40 Z" stroke="black" stroke-width="2" fill="#ccfbf1" /><line x1="50" y1="40" x2="50" y2="100" stroke="red" stroke-dasharray="4" /><text x="40" y="75" fill="red">h</text><text x="80" y="35" text-anchor="middle">petite base (b)</text><text x="80" y="120" text-anchor="middle">Grande Base (B)</text>'
+            },
+            {
+                name: "Losange",
+                color: "#60a5fa",
+                theory: "Périmètre = 4 × c\nAire = (D × d) / 2",
+                svg: '<path d="M75 25 L125 75 L75 125 L25 75 Z" stroke="black" stroke-width="2" fill="#dbeafe" /><line x1="25" y1="75" x2="125" y2="75" stroke="red" stroke-dasharray="4" /><line x1="75" y1="25" x2="75" y2="125" stroke="blue" stroke-dasharray="4" /><text x="100" y="70" fill="red">d</text><text x="80" y="100" fill="blue">D</text>'
+            },
+            {
+                name: "Cercle et Disque",
+                color: "#a78bfa",
+                theory: "Périmètre (Cercle) = 2 × π × r\nAire (Disque) = π × r²",
+                svg: '<circle cx="75" cy="75" r="50" stroke="black" stroke-width="2" fill="#ede9fe" /><line x1="75" y1="75" x2="125" y2="75" stroke="red" /><text x="100" y="70" fill="red">r</text>'
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let questions = [];
+
+        function initTheory() {
+            const container = document.querySelector('#theory .grid');
+            shapes.forEach(shape => {
+                const card = document.createElement('div');
+                card.className = "card p-4 border-t-4";
+                card.style.borderTopColor = shape.color;
+                card.innerHTML = `
+                    <div class="flex items-center gap-4 mb-3">
+                        <div class="w-16 h-16 shrink-0">
+                            <svg viewBox="0 0 150 150" class="w-full h-full">${shape.svg}</svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800">${shape.name}</h3>
+                    </div>
+                    <pre class="whitespace-pre-line text-gray-700 font-sans leading-relaxed text-sm bg-gray-50 p-3 rounded-lg border border-gray-100">${shape.theory}</pre>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            const btnTheory = document.getElementById('btn-theory');
+            const btnQuiz = document.getElementById('btn-quiz');
+            
+            if(tabId === 'theory') {
+                btnTheory.className = "flex-1 py-3 px-4 rounded-lg font-bold transition-all bg-blue-600 text-white";
+                btnQuiz.className = "flex-1 py-3 px-4 rounded-lg font-bold transition-all text-gray-600";
+            } else {
+                btnQuiz.className = "flex-1 py-3 px-4 rounded-lg font-bold transition-all bg-blue-600 text-white";
+                btnTheory.className = "flex-1 py-3 px-4 rounded-lg font-bold transition-all text-gray-600";
+                if(questions.length === 0) startQuiz();
+            }
+        }
+
+        function startQuiz() {
+            questions = [
+                {
+                    q: "Quelle est la formule de l'aire du triangle ?",
+                    options: ["(b × h) / 2", "b × h", "L × l", "c × c"],
+                    correct: 0,
+                    shapeIdx: 3
+                },
+                {
+                    q: "Comment calcule-t-on le périmètre d'un cercle ?",
+                    options: ["π × r²", "2 × π × r", "π × d / 2", "r × r × 2"],
+                    correct: 1,
+                    shapeIdx: 6
+                },
+                {
+                    q: "Quelle est l'aire de ce parallélogramme si b=8 et h=5 ?",
+                    options: ["13 units²", "40 units²", "26 units²", "20 units²"],
+                    correct: 1,
+                    shapeIdx: 2
+                },
+                {
+                    q: "Trouve la formule de l'aire du trapèze :",
+                    options: ["B + b × h", "((B + b) × h) / 2", "(B × b) / h", "B + b + h + h"],
+                    correct: 1,
+                    shapeIdx: 4
+                },
+                {
+                    q: "Un carré a un côté c = 6. Quelle est son aire ?",
+                    options: ["12", "24", "36", "66"],
+                    correct: 2,
+                    shapeIdx: 0
+                },
+                {
+                    q: "Quelle est la formule de l'aire du losange ?",
+                    options: ["(D × d) / 2", "D + d", "D × d × 2", "c × 4"],
+                    correct: 0,
+                    shapeIdx: 5
+                },
+                {
+                    q: "Si un disque a un rayon r=10, quelle est son aire ?",
+                    options: ["20 × π", "10 × π", "100 × π", "50 × π"],
+                    correct: 2,
+                    shapeIdx: 6
+                },
+                {
+                    q: "L'aire du rectangle est :",
+                    options: ["2 × (L + l)", "L + l", "L × l", "L² × l²"],
+                    correct: 2,
+                    shapeIdx: 1
+                }
+            ];
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-count').innerText = `Question ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('shape-visual').innerHTML = `<svg viewBox="0 0 150 150" class="w-40 h-40">${shapes[q.shapeIdx].svg}</svg>`;
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-choice p-4 rounded-xl text-lg font-medium text-left";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx);
+                optionsGrid.appendChild(btn);
+            });
+
+            document.getElementById('feedback').className = "hidden p-4 rounded-lg mb-4 font-medium";
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        function checkAnswer(idx) {
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.btn-choice');
+            const feedback = document.getElementById('feedback');
+            
+            buttons.forEach(b => b.disabled = true);
+            
+            if(idx === q.correct) {
+                score++;
+                document.getElementById('score-display').innerText = `Score : ${score}`;
+                feedback.innerText = "Excellent ! C'est la bonne réponse.";
+                feedback.className = "p-4 rounded-lg mb-4 font-medium bg-green-100 text-green-700 block";
+                buttons[idx].classList.add('bg-green-200', 'border-green-500');
+            } else {
+                feedback.innerText = `Dommage ! La bonne réponse était : ${q.options[q.correct]}`;
+                feedback.className = "p-4 rounded-lg mb-4 font-medium bg-red-100 text-red-700 block";
+                buttons[idx].classList.add('bg-red-200', 'border-red-500');
+                buttons[q.correct].classList.add('bg-green-100', 'border-green-500');
+            }
+            
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if(currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('score-display').innerText = `Score : 0`;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('results-container').classList.add('hidden');
+            startQuiz();
+        }
+
+        window.onload = initTheory;
+    </script>
+</body>
+</html>
